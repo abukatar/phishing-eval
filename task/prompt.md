@@ -67,5 +67,5 @@ Return `+1` (phishing) or `-1` (legitimate):
 - **Case-sensitive features** — missing `"URGENT"` because you forgot to lowercase
 - **Wrong split separator** — splitting on `=` or other chars instead of whitespace
 - **Always updating weights** — forgetting the `label * score < 1` condition
-- **Wrong tie-breaking** — using `> 0` instead of `>= 0` in predict
+- **Wrong tie-breaking** — using `> 0` instead of `>= 0` in predict (e.g. if in doubt, call it phishing)
 - **KeyError on unseen words** — not defaulting missing weights to `0`
