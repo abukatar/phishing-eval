@@ -7,7 +7,7 @@ Same problem and data as reference.py, but using:
   - hinge loss via torch.clamp instead of the manual margin check
 
 Two training modes are provided to illustrate the difference between
-online and batch SGD — see train_online() and train_batch() below.
+SGD and gradient descent — see train_sgd() and train_gradient_descent() below.
 """
 
 from __future__ import annotations
@@ -46,13 +46,13 @@ class PhishingClassifier(nn.Module):
         return self.linear(x).squeeze(-1)
 
 
-def train_online(
+def train_sgd(
     examples: list[tuple[str, int]],
     num_epochs: int = 30,
     eta: float = 0.1,
 ) -> tuple[PhishingClassifier, dict[str, int]]:
     """
-    Online SGD: update weights after every individual example.
+    SGD: update weights after every individual example.
 
     This mirrors reference.py exactly — same update rule, same order.
     The manual implementation does:
@@ -86,17 +86,17 @@ def train_online(
     return model, vocab
 
 
-def train_batch(
+def train_gradient_descent(
     examples: list[tuple[str, int]],
     num_epochs: int = 30,
     eta: float = 0.1,
 ) -> tuple[PhishingClassifier, dict[str, int]]:
     """
-    Batch SGD: accumulate loss over all examples, then update once per epoch.
+    Gradient descent: average loss over all examples, then update once per epoch.
 
     More typical of how PyTorch is used in practice. The .mean() over the
     batch divides gradients by n, which effectively scales the learning rate
-    down by the batch size compared to online SGD. On small datasets this
+    down by the batch size compared to SGD. On small datasets this
     can slow convergence; on large datasets it produces smoother updates.
 
     Pros: stable gradients; vectorized — one forward pass per epoch.

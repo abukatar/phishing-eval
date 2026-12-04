@@ -18,22 +18,22 @@ Three implementations of the same algorithm, useful for comparing manual vs fram
 | File | Approach | Notes |
 |------|----------|-------|
 | `task/reference.py` | Manual SGD, Python dicts | Baseline — hand-written gradient update |
-| `task/pytorch_classifier.py` `train_online` | Per-example SGD, PyTorch autograd | Mirrors reference behavior; autograd replaces manual gradient |
-| `task/pytorch_classifier.py` `train_batch` | Batch SGD, PyTorch autograd | Typical PyTorch pattern — one gradient update per epoch |
+| `task/pytorch_classifier.py` `train_sgd` | SGD, PyTorch autograd | Mirrors reference behavior; autograd replaces manual gradient |
+| `task/pytorch_classifier.py` `train_gradient_descent` | Gradient descent, PyTorch autograd | One gradient update per epoch using all training examples |
 
-### Online vs batch SGD
+### SGD vs gradient descent
 
-The reference and `train_online` update weights after every individual example. `train_batch`
-accumulates loss over all examples and updates once per epoch.
+The reference and `train_sgd` update weights after every individual example.
+`train_gradient_descent` averages loss over all training examples and updates once per epoch.
 
 On this dataset (15 training examples), the difference is visible in accuracy:
-- Online SGD converges faster per epoch and reaches the same accuracy as the manual reference
-- Batch SGD's `.mean()` divides gradients by batch size, effectively reducing the learning rate
+- SGD converges faster per epoch and reaches the same accuracy as the manual reference
+- Gradient descent's `.mean()` divides gradients by batch size, effectively reducing the learning rate
   by a factor of n — slower convergence at the same `eta`
 
 ### Float precision note
 
-`train_online` mirrors `reference.py` in update logic but uses float32 (PyTorch default) vs
+`train_sgd` mirrors `reference.py` in update logic but uses float32 (PyTorch default) vs
 float64 (Python default). On borderline examples where `label * score` lands close to 1,
 rounding differences can flip one prediction. This is visible in the results below.
 
@@ -44,8 +44,8 @@ Evaluated on 16 held-out test emails, including two adversarial cases:
 | Implementation | Correct |
 |----------------|---------|
 | `reference.py` (manual SGD) | 13 / 16 |
-| `train_online` (PyTorch, per-example) | 12 / 16 |
-| `train_batch` (PyTorch, batch) | 13 / 16 |
+| `train_sgd` (PyTorch, SGD) | 12 / 16 |
+| `train_gradient_descent` (PyTorch, gradient descent) | 13 / 16 |
 
 ### Hard cases
 
@@ -76,7 +76,7 @@ python run.py
 task/
   data.py                 labeled training and test emails
   reference.py            manual SGD implementation (baseline)
-  pytorch_classifier.py   PyTorch reimplementation (online + batch)
+  pytorch_classifier.py   PyTorch reimplementation (SGD + gradient descent)
   starter.py              blank skeleton (used for the original eval task)
   tests/                  automated tests
 run.py                    side-by-side evaluation of all three implementations
